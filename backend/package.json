@@ -1,0 +1,43 @@
+{
+  "name": "ricoz-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bootstrap": "tsx src/scripts/bootstrap.ts",
+    "db:indexes": "tsx src/scripts/create-indexes.ts"
+  },
+  "dependencies": {
+    "argon2": "^0.45.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "5.3.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jose": "^6.1.0",
+    "mongoose": "9.13.4",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.10.0",
+    "@types/supertest": "^6.0.3",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^9.0.0",
+    "mongodb-memory-server": "^12.0.0",
+    "supertest": "^7.1.1",
+    "tsx": "^4.20.5",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

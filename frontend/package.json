@@ -1,0 +1,23 @@
+{
+  "name": "ricoz-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint app components next.config.ts",
+    "dev:vite": "vite --host 127.0.0.1",
+    "build:vite": "vite build"
+  },
+  "dependencies": { "next": "16.5.1", "react": "19.3.1", "react-dom": "19.3.1" },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "16.5.1",
+    "typescript": "5.9.3"
+  }
+}
