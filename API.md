@@ -20,6 +20,10 @@
 | POST | /api/v1/auth/login | Sign in | Public, rate limited |
 | POST | /api/v1/auth/logout | Client ends token session | Authenticated; token is not server-revoked |
 | GET | /api/v1/auth/me | Current user and memberships | Authenticated |
+| POST | /api/v1/onboarding-requests | Submit an organization onboarding request | Public, validated and rate limited; does not create an organization or user |
+| GET/PATCH | /api/v1/admin/onboarding-requests | List/review customer requests | Platform super admin only |
+| POST | /api/v1/onboarding-requests | Submit organization onboarding request | Public, validated and rate limited; does not create an organization or user |
+| GET/PATCH | /api/v1/admin/onboarding-requests | List/review customer requests | Platform super admin only |
 | GET | /api/v1/organizations | Organizations available to current user | Membership |
 | GET/POST | /api/v1/buildings | List/create buildings | building.view / building.manage; tenant scope |
 | GET/PATCH/POST archive | /api/v1/buildings/:id | Read/update/archive building | Permission + site scope |
@@ -37,6 +41,10 @@
 | GET | /api/v1/reports | Approved report queries | report.view; export is separately permissioned/audited |
 
 The PRD Appendix A candidates include auth/login, me, buildings, assets, asset telemetry, telemetry/ingest, alerts, alert acknowledge, work-orders and admin/users. Implemented routes preserve these resource boundaries; rule configuration, archive/retire and assignment support the workflow. Report export is not implemented. Confirm remaining field/status-code parity against PRD acceptance before cutover.
+
+Public self-service registration is not supported. The landing page submits an onboarding request; the request is stored as pending and reviewed by a platform administrator. Review does not automatically create a tenant or grant access. The public request path does not accept credentials or tenant context.
+
+Public self-service registration is not supported. The landing page submits an onboarding request; the request is stored as pending and reviewed by a platform administrator. Review does not automatically create a tenant or grant access. The public request path does not accept credentials or tenant context.
 
 ## Ingestion and workflow behavior
 

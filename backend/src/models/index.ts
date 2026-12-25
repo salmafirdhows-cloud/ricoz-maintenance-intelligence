@@ -40,6 +40,21 @@ membershipSchema.index({ userId: 1, organizationId: 1, buildingId: 1 }, { unique
 membershipSchema.index({ organizationId: 1, role: 1, buildingId: 1, active: 1 });
 export const Membership = registerModel("Membership", membershipSchema);
 
+const onboardingRequestSchema = new Schema({
+  contactName: { type: String, required: true, trim: true, minlength: 2, maxlength: 160 },
+  email: { type: String, required: true, lowercase: true, trim: true, maxlength: 320 },
+  organizationName: { type: String, required: true, trim: true, minlength: 2, maxlength: 160 },
+  buildingCount: { type: Number, min: 1, max: 10000 },
+  equipmentTypes: { type: [String], enum: ["hvac", "elevator"], required: true, validate: [(value: string[]) => value.length > 0, "Select at least one equipment type"] },
+  message: { type: String, trim: true, maxlength: 1200, default: "" },
+  status: { type: String, enum: ["pending", "approved", "declined"], default: "pending", required: true },
+  reviewedAt: Date,
+  reviewedBy: { type: ObjectId, ref: "User" },
+}, { timestamps: true, versionKey: false });
+onboardingRequestSchema.index({ status: 1, createdAt: -1 });
+onboardingRequestSchema.index({ email: 1, createdAt: -1 });
+export const OnboardingRequest = registerModel("OnboardingRequest", onboardingRequestSchema);
+
 const buildingSchema = new Schema({
   organizationId: { type: ObjectId, ref: "Organization", required: true, index: true },
   name: { type: String, required: true, trim: true, minlength: 1, maxlength: 160 },

@@ -84,6 +84,10 @@ Preserve the PRD roles and map roles to named permissions. Memberships provide o
 
 The current MVP uses a short-lived signed bearer token held in Next.js client memory, Argon2id password hashes, and a rate-limited login. Logout is client-side token disposal; server-side token revocation, cookies/CSRF, privileged MFA and service-account lifecycle are open hardening decisions. Approve the production session model before deployment.
 
+Public customer onboarding uses a separate rate-limited request endpoint. It creates a pending `OnboardingRequest` only. Organization creation remains platform-super-admin-only, and request queue/review routes require that role without accepting tenant headers as authority.
+
+Public customer onboarding uses a separate rate-limited request endpoint. It creates a pending `OnboardingRequest` only. Organization creation remains platform-super-admin-only, and request queue/review routes require that role without accepting tenant headers as authority.
+
 ## Deployment and operations
 
 Deploy Next.js and Express as Node-compatible services behind TLS. The MongoDB deployment and region are manager decisions; do not assume a cloud provider. Local MongoDB should run as a replica set when transaction behavior is tested. Separate development/test/production credentials and databases. Use health/readiness endpoints, structured logs, metrics, backups, restore tests and managed secrets.

@@ -102,6 +102,8 @@ All routes use `/api/v1`. Main routes:
 |---|---|---|
 | POST | `/auth/login` | Sign in and receive a short-lived bearer token |
 | GET | `/auth/me`, `/organizations` | Current user and memberships |
+| POST | `/onboarding-requests` | Public, rate-limited customer onboarding request (queues for review; does not create an organization) |
+| GET/PATCH | `/admin/onboarding-requests` | Platform-super-admin request queue and approve/decline status |
 | GET/POST/PATCH | `/buildings` | Scoped building registry |
 | POST | `/buildings/{id}/archive` | Archive a site while preserving history |
 | GET/POST/PATCH | `/assets` | Scoped HVAC/elevator asset registry |
@@ -126,15 +128,15 @@ From `backend/`, run `pytest`. From `frontend/`, run `npm run build`. Tests cove
 
 ## Known limitations and next work
 
-- MVP bootstrap and local development support SQLite, with a PostgreSQL profile. Review/generate versioned migrations before any shared or production deployment.
+- MongoDB operations require a replica set or sharded cluster for transaction-backed onboarding and work flows. Persistent service configuration and browser acceptance remain part of deployment setup.
 - No email invitations, SMS/push, real BMS/OEM protocol connector, outage record model, attachment upload, maintenance plans, CSV/PDF reporting, MFA, refresh-token revocation, or predictive ML is implemented.
 - Alert cooldown, duration/sample windows, rule simulation/version management, integration credentials, and notification delivery are not yet implemented.
 - Telemetry data quality/retention policies and access review tooling require product-owner decisions.
-- Add rate limiting, structured logs/metrics, stronger session management, production CORS/TLS, backups, and a security review before a pilot.
+- Extend the current login and public-request rate limits with deployment monitoring, stronger session management, production CORS/TLS checks, backups, and security review before a pilot.
 
 ## Stack and PRD traceability
 
-The original PDF remains unchanged; [PRD_v1.0_Stack_Amendment.md](PRD_v1.0_Stack_Amendment.md) records the technical stack amendment while preserving functional requirements and IDs. See [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE.md](DATABASE.md), [API.md](API.md), and [STACK_MIGRATION_PLAN.md](STACK_MIGRATION_PLAN.md). Git is initialized but has no commits or confirmed GitHub remote yet.
+The original PDF remains unchanged; [PRD_v1.0_Stack_Amendment.md](PRD_v1.0_Stack_Amendment.md) records the technical stack amendment while preserving functional requirements and IDs. See [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE.md](DATABASE.md), [API.md](API.md), and [STACK_MIGRATION_PLAN.md](STACK_MIGRATION_PLAN.md). The existing GitHub-tracking branch and local configuration are preserved.
 
 ## Decisions recorded
 

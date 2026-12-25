@@ -6,7 +6,15 @@ Active implementation now uses Next.js + TypeScript (`frontend/`), Express + Typ
 
 Environment verified: Node.js 24.16.0, npm 11.13.0, Git 2.54.0. Docker, mongod and mongosh are unavailable, and no persistent `MONGODB_URI` or local secrets file is configured. Tests use a single-node ephemeral MongoDB replica set, where transaction support is detected. A team-managed persistent MongoDB connection is still needed for an app demo and persistence check outside isolated tests.
 
-Git is initialized on `master` with no commits and no GitHub remote. See [STACK_MIGRATION_PLAN.md](STACK_MIGRATION_PLAN.md) for preserved work, risks, rollback and next steps.
+The repository tracks `origin/master`; the existing uncommitted edit to `backend/.env.example` was preserved. See [STACK_MIGRATION_PLAN.md](STACK_MIGRATION_PLAN.md) for preserved work, risks, rollback and next steps.
+
+## Customer onboarding landing page (2026-12-20)
+
+- Added the public root landing page, platform benefits and five-step customer setup explanation. Existing Workspace sign-in and dashboard remain available at `/login`.
+- Added a validated, rate-limited public onboarding request API and Mongoose model. Requests remain pending until platform-admin review; the request path does not create a tenant or grant access.
+- Added platform-admin-only list/review endpoints and a review queue in the empty-tenant onboarding screen and admin workspace.
+- Verified: frontend production build and lint pass; backend TypeScript build and lint pass; Mongo replica-set API integration suite passes (1 file, 4 tests), including valid/invalid public requests, persistence, organization non-creation, and platform-admin-only review.
+- Not verified: visual browser walkthrough and production CORS/API integration against persistent deployment configuration.
 
 **Specification:** Predictive HVAC & Elevator Maintenance SaaS PRD v1.0 Working Draft, including Appendix A starter traceability IDs. The source requires manager/domain-expert approval and does not provide final priority weights. The MVP scope and temporary weights below are engineering planning defaults, not stakeholder-approved scope. See [ROADMAP.md](ROADMAP.md).
 
@@ -49,6 +57,10 @@ Weights are temporary engineering priorities from the earlier roadmap and have n
 | 2026-12-12 | Backend npm audit | Passed | `cd backend; npm audit`: 0 vulnerabilities after updating Vitest and mongodb-memory-server |
 | 2026-12-12 | Persistent MongoDB app startup / browser workflow | Blocked | No local MongoDB/Docker or configured connection URI; `.env` intentionally not created |
 | 2026-12-12 | Git status/log/remote | Inspected | `master`, zero commits, no remote; project files untracked |
+| 2026-12-20 | Onboarding backend integration | Passed | `cd backend; npm test`: 1 file, 4 tests passed; request validation, DB persistence, no tenant provisioning, platform-admin review and RBAC denial |
+| 2026-12-20 | Next.js production build and ESLint | Passed | `cd frontend; npm run build` generates `/` and `/login`; `npm run lint` exit 0 |
+| 2026-12-20 | Express TypeScript build and ESLint | Passed | `cd backend; npm run build` and `npm run lint` exit 0 |
+| 2026-12-20 | Browser walkthrough / deployment integration | Not Run | No UI browser walkthrough or deployed Vercel-to-Render/API configuration check was completed |
 
 ## Remaining / blocked decisions
 

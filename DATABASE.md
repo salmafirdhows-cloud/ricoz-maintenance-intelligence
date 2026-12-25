@@ -15,6 +15,8 @@ Membership is a separate collection so users may belong to multiple organization
 | organizations | name, status, timestamps | Tenant root; implemented |
 | users | normalized email, passwordHash, name, active, platformRole | Unique normalized email index; implemented |
 | memberships | organizationId, userId, role, buildingId, active | Unique scope index; server-side RBAC source; implemented |
+| onboardingRequests | contactName, normalized email, organizationName, requested building count, equipment types, message, status, reviewer/time | Pre-tenant intake record; no organization or login is created automatically; implemented |
+| onboardingRequests | contactName, normalized email, organizationName, requested building count, equipment types, message, status, reviewer/time | Pre-tenant intake record; no organization or login is created automatically; implemented |
 | buildings | organizationId, address, timezone, floors, contact, status | Archive instead of hard delete; implemented |
 | zones | organizationId, buildingId, name | Optional location grouping |
 | assets | organizationId, buildingId, type, manufacturer/model/serial, zone, installDate, criticality, status | Preserve retired equipment history; implemented |
@@ -37,6 +39,8 @@ Membership is a separate collection so users may belong to multiple organization
 
 - users: unique normalized email.
 - memberships: unique userId + organizationId + building scope; define how null organization-wide scope participates in uniqueness.
+- onboardingRequests: status + createdAt for platform review, email + createdAt for contact history; public intake is rate limited and stores only submitted onboarding details.
+- onboardingRequests: status + createdAt for platform review, email + createdAt for contact history; public intake is rate limited and stores only submitted onboarding details.
 - telemetryReadings: unique organizationId + eventId; query index organizationId + assetId + metric + observedAt.
 - alerts: organizationId + buildingId + status + createdAt.
 - workOrders: organizationId + buildingId + status + dueAt.

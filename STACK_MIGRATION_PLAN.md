@@ -4,7 +4,7 @@
 
 The mandatory target is implemented in parallel with the preserved legacy files: Next.js/TypeScript (`frontend/app`), Express/TypeScript (`backend/src`) and Mongoose models for MongoDB. The earlier Vite, FastAPI, SQLAlchemy and Alembic files remain untouched for rollback/reference. Both production builds and lint checks pass. All three API integration tests pass against an ephemeral MongoDB replica set, including tenant/building access control and persistence after reconnect.
 
-Git is initialized on `master`, with no commits and no configured remote. A GitHub remote/account is not confirmed. The original PRD PDF was preserved; technical changes are recorded in `PRD_v1.0_Stack_Amendment.md`.
+The repository tracks `origin/master`; a pre-existing uncommitted edit to `backend/.env.example` was present during this feature and was preserved. The original PRD PDF was preserved; technical changes are recorded in `PRD_v1.0_Stack_Amendment.md`.
 
 Node 24.16.0, npm 11.13.0 and Git 2.54.0 are available. MongoDB server/shell and Docker are absent, and no `MONGODB_URI` or local `.env` is configured. The integration suite uses a pinned `mongodb-memory-server` replica set; API behavior is verified there, while persistent environment and browser checks remain blocked. No destructive data conversion has occurred.
 

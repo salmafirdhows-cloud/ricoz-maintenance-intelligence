@@ -14,7 +14,10 @@ describe("Ricoz Express/Mongoose MVP vertical slice", () => {
   beforeAll(async () => {
     process.env.MONGOMS_START_TIMEOUT = "60000";
     process.env.MONGOMS_VERSION = "7.0.14";
-    replicaSet = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: "wiredTiger" } });
+    replicaSet = await MongoMemoryReplSet.create({
+      instanceOpts: [{ launchTimeout: 60_000 }],
+      replSet: { count: 1, storageEngine: "wiredTiger" },
+    });
     process.env.NODE_ENV = "test";
     process.env.PORT = "4000";
     process.env.MONGODB_URI = replicaSet.getUri("ricoz_test");
@@ -110,6 +113,48 @@ describe("Ricoz Express/Mongoose MVP vertical slice", () => {
     expect(persisted.status).toBe(200);
     expect(persisted.body).toHaveLength(1);
     expect(persisted.body[0].value).toBe(12.5);
+  });
+
+  it("stores public onboarding requests without creating organizations and restricts request review to platform admins", async () => {
+    const { Organization, OnboardingRequest, User, Membership } = await import("../src/models/index.js");
+    const beforeCount = await Organization.countDocuments();
+    const submitted = await request(app).post("/api/v1/onboarding-requests").send({
+      contactName: "Morgan Lee",
+      email: "MORGAN@EXAMPLE.COM",
+      organizationName: "Northwind Facilities",
+      buildingCount: 4,
+      equipmentTypes: ["hvac", "elevator"],
+      message: "Please coordinate a portfolio walkthrough.",
+    });
+    expect(submitted.status).toBe(201);
+    expect(submitted.body).toMatchObject({ status: "pending" });
+    expect(await Organization.countDocuments()).toBe(beforeCount);
+    expect((await OnboardingRequest.findById(submitted.body.id).lean())?.email).toBe("morgan@example.com");
+    const invalid = await request(app).post("/api/v1/onboarding-requests").send({
+      contactName: "Morgan Lee", email: "not-an-email", organizationName: "Northwind Facilities", equipmentTypes: [],
+    });
+    expect(invalid.status).toBe(422);
+
+    const queue = await request(app).get("/api/v1/admin/onboarding-requests?status=pending").set("Authorization", authHeader);
+    expect(queue.status).toBe(200);
+    expect(queue.body).toHaveLength(1);
+    expect(queue.body[0].id).toBe(submitted.body.id);
+
+    const reviewed = await request(app).patch(`/api/v1/admin/onboarding-requests/${submitted.body.id}`)
+      .set("Authorization", authHeader).send({ status: "approved" });
+    expect(reviewed.status).toBe(200);
+    expect(reviewed.body).toMatchObject({ id: submitted.body.id, status: "approved" });
+
+    const regularUser = await User.create({
+      email: "org-admin@example.test",
+      fullName: "Organization Admin",
+      passwordHash: await argon2.hash("a user password long enough", { type: argon2.argon2id }),
+    });
+    await Membership.create({ organizationId, userId: regularUser._id, role: "organization_admin" });
+    const login = await request(app).post("/api/v1/auth/login").send({ email: regularUser.email, password: "a user password long enough" });
+    const denied = await request(app).get("/api/v1/admin/onboarding-requests")
+      .set("Authorization", `Bearer ${login.body.accessToken}`);
+    expect(denied.status).toBe(403);
   });
 
   it("denies anonymous users and prevents tenant/building scope bypass", async () => {
